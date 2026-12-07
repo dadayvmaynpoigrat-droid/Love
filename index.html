@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тебе приглашение 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0a1f;--bg2:#5b1740;--rose:#ff5d8f;--cream:#fff1e6;--gold:#ffc46b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--cream);background:radial-gradient(circle at 30% 20%,var(--bg2),var(--bg) 70%);overflow-x:hidden}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.float{position:absolute;bottom:-40px;opacity:.35;animation:up linear forwards}
+@keyframes up{to{transform:translateY(-110vh) rotate(40deg)}}
+main{position:relative;z-index:1;min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.step{display:none;width:100%;max-width:440px;text-align:center}
+.step.on{display:block;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1,h2{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;line-height:1.2;margin:0 0 18px}
+h1{font-size:2.3rem}h2{font-size:1.7rem}
+p{line-height:1.5;margin:0 0 18px}
+.big{font-size:4rem;margin-bottom:8px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 28px;font-size:1.05rem;cursor:pointer;background:var(--rose);color:#fff;box-shadow:0 6px 20px #ff5d8f55}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active{transform:scale(.97)}
+.ghost{background:#ffffff1f;box-shadow:none}
+input,textarea{width:100%;font:inherit;padding:14px 16px;border-radius:14px;border:2px solid #ffffff33;background:#ffffff14;color:var(--cream);margin-bottom:16px}
+input::placeholder,textarea::placeholder{color:#fff1e688}
+input[type=datetime-local],input[type=date],input[type=time]{color-scheme:dark}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:22px}
+.chip{background:#ffffff14;border:2px solid #ffffff33;box-shadow:none;padding:10px 18px;font-size:1rem}
+.chip.sel{background:var(--rose);border-color:var(--rose)}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;min-height:70px}
+#no{transition:left .25s,top .25s}
+.bar{height:6px;background:#ffffff22;border-radius:9px;margin:0 auto 22px;overflow:hidden;max-width:300px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+#arena{position:relative;height:340px;border-radius:22px;background:#ffffff0f;border:2px dashed #ffffff33;overflow:hidden;touch-action:manipulation;user-select:none}
+.h{position:absolute;top:-50px;font-size:2.3rem;cursor:pointer;line-height:1;padding:6px}
+#hud{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:700}
+#mute{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;padding:8px 14px;background:#ffffff22;box-shadow:none}
+.err{color:var(--gold);font-size:.9rem;min-height:1.2em;margin:-6px 0 12px}
+@media(prefers-reduced-motion:reduce){.float{display:none}.step.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<button id="mute" class="ghost" hidden aria-label="Музыка вкл/выкл">🔊</button>
+<!-- ВАЖНО: положи свой файл music.mp3 рядом с index.html -->
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
+
+<main>
+<!-- 0. Старт (нужен тап, чтобы браузер разрешил музыку) -->
+<section class="step on" data-s="0">
+  <div class="big">💌</div>
+  <h1>Для тебя есть<br>маленький секрет</h1>
+  <p>Включи звук — так будет красивее</p>
+  <button id="start">Открыть</button>
+</section>
+
+<!-- 1. Имя -->
+<section class="step" data-s="1">
+  <h2>Для начала — как тебя зовут?</h2>
+  <input id="name" placeholder="Твоё имя" autocomplete="given-name" maxlength="40">
+  <div class="err" id="e1"></div>
+  <button data-next>Дальше</button>
+</section>
+
+<!-- 2. Главный вопрос -->
+<section class="step" data-s="2">
+  <div class="big">🌹</div>
+  <h1><span id="who"></span>, пойдёшь со мной на свидание?</h1>
+  <div class="row" id="row">
+    <button id="yes">Да 💖</button>
+    <button id="no" class="ghost">Нет</button>
+  </div>
+  <p id="taunt" style="min-height:1.5em;color:var(--gold)"></p>
+</section>
+
+<!-- 3. Вопросы с выбором -->
+<section class="step" data-s="3">
+  <h2>Какое у тебя настроение на прогулку?</h2>
+  <div class="chips" data-key="mood">
+    <button class="chip">Уютное ☕</button><button class="chip">Романтичное 🌙</button>
+    <button class="chip">Весёлое 🎡</button><button class="chip">Приключенческое 🧭</button>
+  </div>
+  <button data-next>Дальше</button>
+</section>
+
+<section class="step" data-s="4">
+  <h2>Что берём с собой?</h2>
+  <div class="chips" data-key="drink">
+    <button class="chip">Кофе ☕</button><button class="chip">Какао 🍫</button>
+    <button class="chip">Чай 🍵</button><button class="chip">Мороженое 🍦</button>
+  </div>
+  <button data-next>Дальше</button>
+</section>
+
+<section class="step" data-s="5">
+  <h2>Если бы нас ждал сюрприз, то какой?</h2>
+  <div class="chips" data-key="surprise">
+    <button class="chip">Цветы 💐</button><button class="chip">Сладкое 🍰</button>
+    <button class="chip">Плейлист 🎧</button><button class="chip">Смешная история 😄</button>
+  </div>
+  <button data-next>Дальше</button>
+</section>
+
+<section class="step" data-s="6">
+  <h2>Куда пойдём гулять?</h2>
+  <div class="chips" data-key="place">
+    <button class="chip">Парк 🌳</button><button class="chip">Набережная 🌇</button>
+    <button class="chip">Центр города 🏙️</button><button class="chip">Удиви меня ✨</button>
+  </div>
+  <button data-next>Дальше</button>
+</section>
+
+<!-- 7. Дата и время -->
+<section class="step" data-s="7">
+  <h2>Когда тебе удобно?</h2>
+  <p>Выбери день и время прогулки</p>
+  <input type="datetime-local" id="when">
+  <div class="err" id="e7"></div>
+  <button data-next>Дальше</button>
+</section>
+
+<!-- 8. Контакт + пожелание -->
+<section class="step" data-s="8">
+  <h2>Как с тобой связаться?</h2>
+  <input id="contact" placeholder="Telegram / Instagram / номер" maxlength="80">
+  <textarea id="wish" rows="3" placeholder="Пожелания к свиданию (необязательно)" maxlength="300"></textarea>
+  <div class="err" id="e8"></div>
+  <button data-next>Дальше</button>
+</section>
+
+<!-- 9. Мини-игра -->
+<section class="step" data-s="9">
+  <h2>Последний шаг: поймай сердечки!</h2>
+  <p>Лови 💗, обходи 💔. Нужно набрать 10</p>
+  <div id="hud"><span>Сердечки: <b id="sc">0</b>/10</span><span>⏱ <b id="tm">20</b></span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div id="arena"></div>
+  <p id="gstat" style="margin-top:14px"></p>
+  <button id="gstart">Начать</button>
+</section>
+
+<!-- 10. Финал -->
+<section class="step" data-s="10">
+  <div class="big">🥰</div>
+  <h1 id="fin">Ура!</h1>
+  <p id="finp">Отправляю твои ответы…</p>
+</section>
+</main>
+
+<script>
+/* ============ НАСТРОЙКИ GOOGLE FORMS ============ */
+// 1) Создай Google Форму с 9 полями «Короткий ответ» (порядок любой).
+// 2) Меню ⋮ → «Получить ссылку для предварительного заполнения», заполни каждое поле
+//    любым текстом, нажми «Получить ссылку» и скопируй её.
+// 3) В ссылке будет .../d/e/FORM_ID/viewform?...&entry.123=...  — вставь FORM_ID и номера entry.
+const FORM_ID = "ВСТАВЬ_FORM_ID";
+const ENTRY = {
+  name:     "entry.0000000001",
+  mood:     "entry.0000000002",
+  drink:    "entry.0000000003",
+  surprise: "entry.0000000004",
+  place:    "entry.0000000005",
+  when:     "entry.0000000006",
+  contact:  "entry.0000000007",
+  wish:     "entry.0000000008",
+  game:     "entry.0000000009"
+};
+/* ================================================= */
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const ans = {};
+let step = 0;
+const music = $('#music');
+
+// фоновые сердечки
+const bg = $('#bg');
+setInterval(() => {
+  const e = document.createElement('div');
+  e.className = 'float';
+  e.textContent = ['💗','💖','✨','🌹','💕'][Math.random()*5|0];
+  e.style.left = Math.random()*100 + 'vw';
+  e.style.fontSize = 16 + Math.random()*26 + 'px';
+  e.style.animationDuration = 8 + Math.random()*8 + 's';
+  bg.appendChild(e);
+  setTimeout(() => e.remove(), 16000);
+}, 700);
+
+function go(n){
+  step = n;
+  $$('.step').forEach(s => s.classList.toggle('on', +s.dataset.s === n));
+  if (n === 2) $('#who').textContent = ans.name;
+}
+
+// старт + музыка
+$('#start').onclick = () => {
+  music.volume = .5;
+  music.play().catch(() => {});
+  $('#mute').hidden = false;
+  go(1);
+};
+$('#mute').onclick = () => {
+  if (music.paused){ music.play(); $('#mute').textContent = '🔊'; }
+  else { music.pause(); $('#mute').textContent = '🔇'; }
+};
+
+// выбор чипсов
+$$('.chips').forEach(box => box.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  box.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  b.classList.add('sel');
+  ans[box.dataset.key] = b.textContent.trim();
+}));
+
+// кнопки «Дальше» с проверкой
+$$('[data-next]').forEach(b => b.onclick = () => {
+  if (step === 1){
+    const v = $('#name').value.trim();
+    if (!v) return $('#e1').textContent = 'Напиши имя, чтобы я знал, как к тебе обращаться';
+    ans.name = v;
+  }
+  if ([3,4,5,6].includes(step)){
+    const key = $(`[data-s="${step}"] .chips`).dataset.key;
+    if (!ans[key]) ans[key] = 'Не выбрано';
+  }
+  if (step === 7){
+    const v = $('#when').value;
+    if (!v) return $('#e7').textContent = 'Выбери дату и время';
+    if (new Date(v) < new Date()) return $('#e7').textContent = 'Эта дата уже прошла, выбери другую';
+    ans.when = v.replace('T', ' ');
+  }
+  if (step === 8){
+    const v = $('#contact').value.trim();
+    if (!v) return $('#e8').textContent = 'Оставь контакт, чтобы я мог ответить';
+    ans.contact = v; ans.wish = $('#wish').value.trim();
+  }
+  go(step + 1);
+});
+$('#name').addEventListener('keydown', e => { if (e.key === 'Enter') $('[data-s="1"] [data-next]').click(); });
+
+// «Нет» убегает и не нажимается
+const no = $('#no'), yes = $('#yes');
+const taunts = ['Ой, промахнулась 😏','Кнопка застеснялась','Не-не-не, туда нельзя','Может, всё-таки «Да»?','Ты почти поймала 😄','Она быстрее тебя!'];
+let dodges = 0, scale = 1;
+function runAway(e){
+  if (e){ e.preventDefault(); e.stopPropagation(); }
+  no.style.position = 'fixed';
+  const w = no.offsetWidth, h = no.offsetHeight, m = 12;
+  no.style.left = m + Math.random()*(innerWidth - w - m*2) + 'px';
+  no.style.top  = m + Math.random()*(innerHeight - h - m*2) + 'px';
+  $('#taunt').textContent = taunts[dodges++ % taunts.length];
+  scale = Math.min(scale + .12, 1.8);
+  yes.style.transform = `scale(${scale})`;
+}
+['pointerenter','touchstart','mousedown','click','focus'].forEach(ev => no.addEventListener(ev, runAway, {passive:false}));
+no.tabIndex = -1;
+yes.onclick = () => go(3);
+
+// мини-игра
+let score = 0, time = 20, timer, spawner, raf, playing = false;
+const arena = $('#arena');
+function spawn(){
+  const h = document.createElement('div');
+  const bad = Math.random() < .25;
+  h.className = 'h'; h.textContent = bad ? '💔' : '💗';
+  h.style.left = Math.random()*(arena.clientWidth - 50) + 'px';
+  let y = -50; const sp = 1.6 + Math.random()*2 + (20-time)*.05;
+  h.onpointerdown = e => {
+    e.preventDefault();
+    if (!playing || !h.isConnected) return;
+    score = Math.max(0, score + (bad ? -1 : 1));
+    $('#sc').textContent = score;
+    $('#pb').style.width = Math.min(100, score*10) + '%';
+    h.remove();
+    if (score >= 10) endGame();
+  };
+  arena.appendChild(h);
+  (function fall(){
+    if (!h.isConnected) return;
+    y += sp; h.style.top = y + 'px';
+    if (y > arena.clientHeight) h.remove(); else requestAnimationFrame(fall);
+  })();
+}
+function startGame(){
+  score = 0; time = 20; playing = true;
+  $('#sc').textContent = 0; $('#tm').textContent = 20; $('#pb').style.width = '0';
+  $('#gstat').textContent = ''; $('#gstart').hidden = true;
+  arena.innerHTML = '';
+  spawner = setInterval(spawn, 520);
+  timer = setInterval(() => {
+    $('#tm').textContent = --time;
+    if (time <= 0) endGame();
+  }, 1000);
+}
+function endGame(){
+  if (!playing) return;
+  playing = false; clearInterval(spawner); clearInterval(timer);
+  arena.innerHTML = '';
+  ans.game = score + '/10';
+  const win = score >= 10;
+  $('#gstat').textContent = win ? 'Ты влюбила меня в себя на 100% 💘' : 'Почти получилось, но ты мне всё равно нравишься 💕';
+  $('#gstart').hidden = false;
+  $('#gstart').textContent = 'Отправить ответы';
+  $('#gstart').onclick = finish;
+}
+$('#gstart').onclick = startGame;
+
+// отправка в Google Forms
+async function finish(){
+  go(10);
+  const fd = new FormData();
+  for (const k in ENTRY) fd.append(ENTRY[k], ans[k] || '');
+  let ok = true;
+  try {
+    await fetch(`https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`, {method:'POST', mode:'no-cors', body:fd});
+  } catch(e){ ok = false; }
+  $('#fin').textContent = ok ? `${ans.name}, спасибо! 💖` : 'Что-то пошло не так 😢';
+  $('#finp').textContent = ok
+    ? `Я увижу твои ответы и напишу тебе. Жду нашу прогулку: ${ans.when.replace(' ', ' в ')}`
+    : 'Не получилось отправить. Проверь интернет и обнови страницу';
+}
+</script>
+</body>
+</html>
